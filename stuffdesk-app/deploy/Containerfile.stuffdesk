@@ -1,0 +1,6 @@
+FROM stuffdesk-hrms:16
+
+USER frappe
+COPY --chown=frappe:frappe stuffdesk-app /home/frappe/frappe-bench/apps/stuffdesk
+RUN /home/frappe/frappe-bench/env/bin/pip install -e /home/frappe/frappe-bench/apps/stuffdesk
+USER frappe

@@ -1,0 +1,32 @@
+services:
+  configurator:
+    volumes:
+      - D:/StuffDesk/stuffdesk-app:/home/frappe/frappe-bench/apps/stuffdesk
+    environment:
+      DB_HOST: db
+      DB_PORT: "3306"
+      REDIS_CACHE: redis-cache:6379
+      REDIS_QUEUE: redis-queue:6379
+      REDIS_SOCKETIO: redis-queue:6379
+  backend:
+    volumes:
+      - D:/StuffDesk/stuffdesk-app:/home/frappe/frappe-bench/apps/stuffdesk
+  frontend:
+    volumes:
+      - D:/StuffDesk/stuffdesk-app:/home/frappe/frappe-bench/apps/stuffdesk
+  queue-short:
+    volumes:
+      - D:/StuffDesk/stuffdesk-app:/home/frappe/frappe-bench/apps/stuffdesk
+  queue-long:
+    volumes:
+      - D:/StuffDesk/stuffdesk-app:/home/frappe/frappe-bench/apps/stuffdesk
+  scheduler:
+    volumes:
+      - D:/StuffDesk/stuffdesk-app:/home/frappe/frappe-bench/apps/stuffdesk
+  websocket:
+    volumes:
+      - D:/StuffDesk/stuffdesk-app:/home/frappe/frappe-bench/apps/stuffdesk
+    environment:
+      FRAPPE_REDIS_QUEUE: redis://redis-queue:6379
+      FRAPPE_REDIS_CACHE: redis://redis-cache:6379
+      FRAPPE_SOCKETIO_PORT: "9000"

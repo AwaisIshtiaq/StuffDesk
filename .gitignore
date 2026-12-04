@@ -1,0 +1,36 @@
+# Upstream template — do NOT commit (keep as local tool only)
+frappe_docker/
+
+# Environment files — never commit secrets
+.env
+.env.local
+.env.*.local
+
+# Nested repos — keep their own git history locally as .git_backup
+stuffdesk-web/.git_backup/
+stuffdesk-app/.git_backup/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+.pnpm-store/
+*.log
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/settings.json
+.idea/
+
+# Local artifacts
+.mount-check
+tmp/
