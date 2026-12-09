@@ -5,10 +5,30 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { PortalNav } from '@/components/portal/nav';
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const loginSchema = z.object({
   usr: z.string().min(1, 'Username is required'),
@@ -64,8 +84,12 @@ export default function PortalLayout({
 
   if (sessionQuery.isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
-        <p className="text-muted-foreground">Loading…</p>
+      <div className="flex min-h-screen items-center justify-center p-4">
+        <div className="w-full max-w-sm space-y-3">
+          <Skeleton className="h-8 w-3/4" />
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-5/6" />
+        </div>
       </div>
     );
   }
@@ -73,61 +97,73 @@ export default function PortalLayout({
   if (!sessionQuery.data?.authenticated) {
     return (
       <div className="flex min-h-screen items-center justify-center p-4">
-        <form
-          onSubmit={loginForm.handleSubmit((v) => loginMutation.mutate(v))}
-          className="w-full max-w-sm space-y-4 rounded-lg border bg-card p-6 shadow-sm"
-        >
-          <h1 className="text-xl font-semibold">Sign in to StuffDesk</h1>
-
-          <div>
-            <label htmlFor="usr" className="block text-sm font-medium">
-              Username
-            </label>
-            <input
-              id="usr"
-              autoComplete="username"
-              className="mt-1 block w-full rounded border bg-background px-3 py-2"
-              {...loginForm.register('usr')}
-            />
-            {loginForm.formState.errors.usr && (
-              <p className="mt-1 text-sm text-red-600">
-                {loginForm.formState.errors.usr.message}
-              </p>
-            )}
-          </div>
-
-          <div>
-            <label htmlFor="pwd" className="block text-sm font-medium">
-              Password
-            </label>
-            <input
-              id="pwd"
-              type="password"
-              autoComplete="current-password"
-              className="mt-1 block w-full rounded border bg-background px-3 py-2"
-              {...loginForm.register('pwd')}
-            />
-            {loginForm.formState.errors.pwd && (
-              <p className="mt-1 text-sm text-red-600">
-                {loginForm.formState.errors.pwd.message}
-              </p>
-            )}
-          </div>
-
-          {loginMutation.error && (
-            <p className="text-sm text-red-600">
-              {loginMutation.error.message}
-            </p>
-          )}
-
-          <button
-            type="submit"
-            disabled={loginMutation.isPending}
-            className="w-full rounded bg-primary px-4 py-2 text-primary-foreground disabled:opacity-50"
-          >
-            {loginMutation.isPending ? 'Signing in…' : 'Sign in'}
-          </button>
-        </form>
+        <Card className="w-full max-w-sm">
+          <CardHeader>
+            <CardTitle className="text-xl">Sign in to StuffDesk</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form
+              onSubmit={loginForm.handleSubmit((v) =>
+                loginMutation.mutate(v)
+              )}
+            >
+              <FieldGroup>
+                <Controller
+                  name="usr"
+                  control={loginForm.control}
+                  render={({ field, fieldState }) => (
+                    <Field data-invalid={fieldState.invalid}>
+                      <FieldLabel htmlFor={field.name}>Username</FieldLabel>
+                      <Input
+                        {...field}
+                        id={field.name}
+                        autoComplete="username"
+                        aria-invalid={fieldState.invalid}
+                      />
+                      {fieldState.invalid && (
+                        <FieldError errors={[fieldState.error]} />
+                      )}
+                    </Field>
+                  )}
+                />
+                <Controller
+                  name="pwd"
+                  control={loginForm.control}
+                  render={({ field, fieldState }) => (
+                    <Field data-invalid={fieldState.invalid}>
+                      <FieldLabel htmlFor={field.name}>Password</FieldLabel>
+                      <Input
+                        {...field}
+                        id={field.name}
+                        type="password"
+                        autoComplete="current-password"
+                        aria-invalid={fieldState.invalid}
+                      />
+                      {fieldState.invalid && (
+                        <FieldError errors={[fieldState.error]} />
+                      )}
+                    </Field>
+                  )}
+                />
+                {loginMutation.error && (
+                  <Alert variant="destructive">
+                    <AlertTitle>Sign-in failed</AlertTitle>
+                    <AlertDescription>
+                      {loginMutation.error.message}
+                    </AlertDescription>
+                  </Alert>
+                )}
+                <Button
+                  type="submit"
+                  className="w-full"
+                  disabled={loginMutation.isPending}
+                >
+                  {loginMutation.isPending ? 'Signing in…' : 'Sign in'}
+                </Button>
+              </FieldGroup>
+            </form>
+          </CardContent>
+        </Card>
       </div>
     );
   }

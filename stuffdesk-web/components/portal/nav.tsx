@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { ThemeToggle } from './theme-toggle';
+import { Button } from '@/components/ui/button';
+import { Separator } from '@/components/ui/separator';
 import { t } from '@/lib/i18n/en';
 
 const LINKS = [
@@ -30,36 +32,35 @@ export function PortalNav() {
   return (
     <header className="border-b bg-background">
       <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-4 py-3">
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-4">
           <Link href="/profile" className="font-semibold">
             StuffDesk
           </Link>
+          <Separator orientation="vertical" className="h-6" />
           <nav className="flex gap-1">
             {LINKS.map((link) => (
-              <Link
+              <Button
                 key={link.href}
-                href={link.href}
-                className={`rounded px-3 py-1.5 text-sm transition-colors ${
-                  pathname === link.href
-                    ? 'bg-muted font-medium'
-                    : 'hover:bg-muted'
-                }`}
+                render={<Link href={link.href} />}
+                variant={pathname === link.href ? 'secondary' : 'ghost'}
+                size="sm"
               >
                 {t(link.key)}
-              </Link>
+              </Button>
             ))}
           </nav>
         </div>
         <div className="flex items-center gap-2">
           <ThemeToggle />
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={handleLogout}
             disabled={loggingOut}
-            className="rounded border px-3 py-1.5 text-sm hover:bg-muted disabled:opacity-50"
           >
             {loggingOut ? '…' : t('nav.logout')}
-          </button>
+          </Button>
         </div>
       </div>
     </header>
