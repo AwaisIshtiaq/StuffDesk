@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Moon, Sun } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { t } from '@/lib/i18n/en';
 
 type Theme = 'light' | 'dark';
@@ -8,8 +10,6 @@ type Theme = 'light' | 'dark';
 export function ThemeToggle() {
   const [theme, setTheme] = useState<Theme>('light');
 
-  // On mount, pick the initial theme: stored choice > OS preference.
-  // Applied to <html> so Tailwind's .dark variant rules fire.
   useEffect(() => {
     const stored = localStorage.getItem('theme') as Theme | null;
     const preferred: Theme = window.matchMedia(
@@ -30,15 +30,20 @@ export function ThemeToggle() {
   }
 
   return (
-    <button
+    <Button
       type="button"
+      variant="outline"
+      size="icon"
       onClick={toggle}
       aria-label={
         theme === 'dark' ? t('nav.theme.light') : t('nav.theme.dark')
       }
-      className="rounded border px-3 py-1.5 text-sm hover:bg-muted"
     >
-      {theme === 'dark' ? '☀' : '☾'}
-    </button>
+      {theme === 'dark' ? (
+        <Sun className="h-4 w-4" />
+      ) : (
+        <Moon className="h-4 w-4" />
+      )}
+    </Button>
   );
 }
