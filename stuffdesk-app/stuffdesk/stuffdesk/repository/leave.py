@@ -171,19 +171,25 @@ def list_applications_for_employee(employee_name: str) -> list[dict]:
 
 def list_pending_approvals_for_user(user_email: str) -> list[dict]:
     """
-    Return every submitted Leave Application awaiting decision by this user.
+    Return every Leave Application awaiting decision by this user.
 
-    A pending application has:
-        docstatus = 1 (submitted)
-        status    = 'Open' (not yet Approved/Rejected/Cancelled)
+    HRMS v16 pending state:
+        docstatus = 0 (Draft)
+        status    = 'Open'
         leave_approver = user_email
+
+    Once decided, status becomes 'Approved'/'Rejected' AND docstatus
+    becomes 1 (submitted) via .submit().
     """
     if not user_email or user_email == "Guest":
         return []
     return frappe.get_all(
         "Leave Application",
         filters={
-            "docstatus": 1,
+            # HRMS v16: pending apps are DRAFTS (docstatus=0) with
+            # status='Open'. They become docstatus=1 only after the
+            # approver sets status and submits.
+            "docstatus": 0,
             "status": "Open",
             "leave_approver": user_email,
         },
