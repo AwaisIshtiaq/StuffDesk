@@ -176,7 +176,11 @@ doc_events = {
     "Employee": {
         "after_insert": "stuffdesk.stuffdesk.audit.employee_audit.log_sensitive_insert",
         "on_update": "stuffdesk.stuffdesk.audit.employee_audit.log_sensitive_changes",
-    }
+    },
+    "Leave Application": {
+        "after_insert": "stuffdesk.stuffdesk.notifications.leave_notifications.notify_approver_on_new",
+        "on_update": "stuffdesk.stuffdesk.notifications.leave_notifications.notify_employee_on_decision",
+    },
 }
 
 # Scheduled Tasks
