@@ -167,6 +167,18 @@ app_license = "mit"
 # 	}
 # }
 
+
+# Audit observer: writes a StuffDesk Audit Log row for every change
+# to a sensitive Employee field. Handlers live in
+# stuffdesk/stuffdesk/audit/employee_audit.py. See Master Prompt §7.4
+# (Observer pattern) and §8 (audit log requirement).
+doc_events = {
+    "Employee": {
+        "after_insert": "stuffdesk.stuffdesk.audit.employee_audit.log_sensitive_insert",
+        "on_update": "stuffdesk.stuffdesk.audit.employee_audit.log_sensitive_changes",
+    }
+}
+
 # Scheduled Tasks
 # ---------------
 
