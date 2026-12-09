@@ -1,6 +1,12 @@
 'use client';
 
 import { t } from '@/lib/i18n/en';
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from '@/components/ui/avatar';
+import { Card, CardContent } from '@/components/ui/card';
 
 export interface OrgNode {
   name: string;
@@ -32,33 +38,31 @@ export function OrgNodeView({
 }) {
   return (
     <li className="relative">
-      <div className="flex items-start gap-3 rounded-lg border bg-card p-3">
-        {node.image ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={node.image}
-            alt={node.employee_name}
-            className="h-10 w-10 rounded-full object-cover"
-          />
-        ) : (
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-medium">
-            {initials(node.employee_name) || '?'}
+      <Card>
+        <CardContent className="flex items-start gap-3 p-3">
+          <Avatar>
+            {node.image ? (
+              <AvatarImage src={node.image} alt={node.employee_name} />
+            ) : null}
+            <AvatarFallback>
+              {initials(node.employee_name) || '?'}
+            </AvatarFallback>
+          </Avatar>
+          <div className="min-w-0 flex-1">
+            <p className="font-medium leading-tight">{node.employee_name}</p>
+            {node.designation && (
+              <p className="text-sm text-muted-foreground">
+                {node.designation}
+              </p>
+            )}
+            {node.department && (
+              <p className="text-xs text-muted-foreground">
+                {node.department}
+              </p>
+            )}
           </div>
-        )}
-        <div className="min-w-0 flex-1">
-          <p className="font-medium leading-tight">{node.employee_name}</p>
-          {node.designation && (
-            <p className="text-sm text-muted-foreground">
-              {node.designation}
-            </p>
-          )}
-          {node.department && (
-            <p className="text-xs text-muted-foreground">
-              {node.department}
-            </p>
-          )}
-        </div>
-      </div>
+        </CardContent>
+      </Card>
 
       {node.truncated && (
         <p className="mt-1 text-xs italic text-muted-foreground">

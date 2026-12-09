@@ -2,6 +2,24 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { t } from '@/lib/i18n/en';
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from '@/components/ui/alert';
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 
 interface Profile {
   name: string;
@@ -29,7 +47,7 @@ async function fetchProfile(): Promise<Profile> {
   return res.json();
 }
 
-function Field({
+function ProfileField({
   label,
   value,
 }: {
@@ -43,8 +61,29 @@ function Field({
         {value && value.length > 0 ? (
           value
         ) : (
-          <span className="text-muted-foreground italic">—</span>
+          <span className="italic text-muted-foreground">—</span>
         )}
+      </dd>
+    </div>
+  );
+}
+
+function StatusField({ status }: { status: string }) {
+  const variant =
+    status.toLowerCase() === 'active'
+      ? 'default'
+      : status.toLowerCase() === 'inactive' ||
+          status.toLowerCase() === 'suspended' ||
+          status.toLowerCase() === 'left'
+        ? 'destructive'
+        : 'secondary';
+  return (
+    <div className="space-y-1">
+      <dt className="text-sm font-medium text-muted-foreground">
+        {t('profile.field.status')}
+      </dt>
+      <dd>
+        <Badge variant={variant}>{status}</Badge>
       </dd>
     </div>
   );
@@ -62,21 +101,20 @@ export default function ProfilePage() {
 
   if (isError) {
     return (
-      <div className="space-y-2 rounded-lg border border-red-200 bg-red-50 p-4 dark:border-red-900 dark:bg-red-950">
-        <p className="font-medium text-red-800 dark:text-red-200">
-          {t('profile.error')}
-        </p>
-        <p className="text-sm text-red-700 dark:text-red-300">
+      <Alert variant="destructive">
+        <AlertTitle>{t('profile.error')}</AlertTitle>
+        <AlertDescription>
           {error instanceof Error ? error.message : 'Unknown error'}
-        </p>
-        <button
-          type="button"
+        </AlertDescription>
+        <Button
+          variant="outline"
+          size="sm"
           onClick={() => refetch()}
-          className="rounded border border-red-300 px-3 py-1 text-sm hover:bg-red-100 dark:border-red-800 dark:hover:bg-red-900"
+          className="mt-2"
         >
           Retry
-        </button>
-      </div>
+        </Button>
+      </Alert>
     );
   }
 
@@ -94,50 +132,59 @@ export default function ProfilePage() {
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">{t('profile.heading')}</h1>
 
-      <section className="flex items-center gap-4 rounded-lg border bg-card p-4">
-        {data.image ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={data.image}
-            alt={data.employee_name}
-            className="h-16 w-16 rounded-full object-cover"
-          />
-        ) : (
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-muted text-lg font-medium">
-            {initials || '?'}
+      <Card>
+        <CardContent className="flex items-center gap-4 pt-6">
+          <Avatar size="lg">
+            {data.image ? (
+              <AvatarImage src={data.image} alt={data.employee_name} />
+            ) : null}
+            <AvatarFallback>{initials || '?'}</AvatarFallback>
+          </Avatar>
+          <div className="flex-1">
+            <p className="text-lg font-medium">{data.employee_name}</p>
+            {data.designation && (
+              <p className="text-sm text-muted-foreground">
+                {data.designation}
+              </p>
+            )}
           </div>
-        )}
-        <div>
-          <p className="text-lg font-medium">{data.employee_name}</p>
-          {data.designation && (
-            <p className="text-sm text-muted-foreground">
-              {data.designation}
-            </p>
-          )}
-        </div>
-      </section>
+        </CardContent>
+      </Card>
 
-      <dl className="grid gap-6 sm:grid-cols-2">
-        <Field label={t('profile.field.employeeId')} value={data.name} />
-        <Field label={t('profile.field.status')} value={data.status} />
-        <Field label={t('profile.field.company')} value={data.company} />
-        <Field
-          label={t('profile.field.department')}
-          value={data.department}
-        />
-        <Field
-          label={t('profile.field.designation')}
-          value={data.designation}
-        />
-        <Field
-          label={t('profile.field.joined')}
-          value={data.date_of_joining}
-        />
-        <Field
-          label={t('profile.field.reportsTo')}
-          value={data.reports_to}
-        />
-      </dl>
+      <Card>
+        <CardHeader>
+          <CardTitle>Details</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <dl className="grid gap-6 sm:grid-cols-2">
+            <ProfileField
+              label={t('profile.field.employeeId')}
+              value={data.name}
+            />
+            <StatusField status={data.status} />
+            <ProfileField
+              label={t('profile.field.company')}
+              value={data.company}
+            />
+            <ProfileField
+              label={t('profile.field.department')}
+              value={data.department}
+            />
+            <ProfileField
+              label={t('profile.field.designation')}
+              value={data.designation}
+            />
+            <ProfileField
+              label={t('profile.field.joined')}
+              value={data.date_of_joining}
+            />
+            <ProfileField
+              label={t('profile.field.reportsTo')}
+              value={data.reports_to}
+            />
+          </dl>
+        </CardContent>
+      </Card>
     </div>
   );
 }
